@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en" id="mc-root">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>MindTracks</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1f2e;
+      --surface2: #222840;
+      --border: rgba(255, 255, 255, 0.07);
+      --text: #e8eaf2;
+      --muted: #6b7494;
+      --accent: #3b82f6;
+      --accent2: #34d399;
+      --danger: #f87171;
+      --warn: #fbbf24;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 360px;
+      min-height: 650px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Views */
+
+    .view {
+      display: none;
+      flex-direction: column;
+      min-height: 650px;
+    }
+
+    .view.active {
+      display: flex;
+      overflow-y: auto;
+    }
+
+    /* Onboarding */
+
+    #view-onboard {
+      align-items: center;
+      justify-content: center;
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .logo-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6 0%, #34d399 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      margin: 0 auto 20px;
+      box-shadow: 0 0 40px rgba(59, 130, 246, 0.3);
+      animation: pulse-ring 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-ring {
+
+      0%,
+      100% {
+        box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+      }
+
+      50% {
+        box-shadow: 0 0 60px rgba(59, 130, 246, 0.5);
+      }
+    }
+
+    #view-onboard h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    #view-onboard p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .name-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .name-input::placeholder {
+      color: var(--muted);
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .permissions-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Dashboard */
+
+    .dash-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dash-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dash-logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #34d399);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .dash-logo h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .dash-logo span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Toggle */
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+    }
+
+    .toggle input {
+      display: none;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface2);
+      border-radius: 22px;
+      cursor: pointer;
+    }
+
+    .toggle-slider::after {
+      content: '';
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: transform 0.2s;
+    }
+
+    .toggle input:checked+.toggle-slider {
+      background: var(--accent);
+    }
+
+    .toggle input:checked+.toggle-slider::after {
+      transform: translateX(18px);
+    }
+
+    /* Status */
+
+    .status-bar {
+      margin: 12px 20px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent2);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.3;
+      }
+    }
+
+    .section-title {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0 20px;
+      margin: 12px 0 6px;
+    }
+
+    /* Cards */
+
+    .detectors {
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detector-card,
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .detector-card {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .detector-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .typing {
+      background: rgba(59, 130, 246, 0.15);
+    }
+
+    .voice {
+      background: rgba(52, 211, 153, 0.15);
+    }
+
+    .camera {
+      background: rgba(251, 191, 36, 0.15);
+    }
+
+    .detector-info {
+      flex: 1;
+    }
+
+    .detector-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .detector-desc {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .detector-status {
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .active-status {
+      background: rgba(52, 211, 153, 0.15);
+      color: var(--accent2);
+    }
+
+    .off-status {
+      background: rgba(107, 116, 148, 0.15);
+      color: var(--muted);
+    }
+
+    /* Stats */
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 0 20px;
+    }
+
+    .stat-card {
+      padding: 12px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /* Breathing */
+
+    #mini-breath {
+      margin: 16px 20px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(52, 211, 153, 0.12));
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    #mini-breath-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #34d399);
+      margin: 0 auto 10px;
+    }
+
+    #mini-breath-text {
+      color: var(--accent2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Footer */
+
+    .dash-footer {
+      margin-top: auto;
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #34d399);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .btn-test {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Onboarding -->
+
+  <div class="view active" id="view-onboard">
+    <div class="logo-ring">🧠</div>
+
+    <h1>MindTracks</h1>
+
+    <p>
+      Your silent stress guardian. Works in the background while you browse,
+      type, or talk.
+    </p>
+
+    <input class="name-input" id="user-name" type="text" placeholder="What's your name?" />
+
+    <button class="btn-primary" id="btn-start">
+      Start Monitoring →
+    </button>
+
+    <p class="permissions-note">
+      🎤 Mic | 📷 Camera | ⌨️ Typing
+    </p>
+  </div>
+
+  <!-- Dashboard -->
+
+  <div class="view" id="view-dash">
+
+    <div class="dash-header">
+      <div class="dash-logo">
+        <div class="dash-logo-icon">🧠</div>
+
+        <div>
+          <h2>MindTracks</h2>
+          <span id="dash-greeting">Hello!</span>
+        </div>
+      </div>
+
+      <div class="toggle-wrap">
+        <label class="toggle">
+          <input type="checkbox" id="monitor-toggle" checked />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-dot"></div>
+
+      <div class="status-text">
+        <strong>Monitoring</strong> — watching for stress
+      </div>
+    </div>
+
+    <div class="section-title">Detection Engines</div>
+
+    <div class="detectors">
+
+      <div class="detector-card">
+        <div class="detector-icon typing">⌨️</div>
+
+        <div class="detector-info">
+          <div class="detector-name">Typing Stress</div>
+          <div class="detector-desc">Typing pressure detection</div>
+        </div>
+
+        <span class="detector-status active-status">On</span>
+      </div>
+
+      <div class="detector-card">
+        <div class="detector-icon voice">🎙️</div>
+
+        <div class="detector-info">
+          <div class="detector-name">Voice Anger</div>
+          <div class="detector-desc">Voice stress analysis</div>
+        </div>
+
+        <span class="detector-status off-status">Waiting</span>
+      </div>
+
+      <div class="detector-card">
+        <div class="detector-icon camera">📷</div>
+
+        <div class="detector-info">
+          <div class="detector-name">Facial Emotion</div>
+          <div class="detector-desc">Camera emotion analysis</div>
+        </div>
+
+        <span class="detector-status off-status">Waiting</span>
+      </div>
+
+    </div>
+
+    <div class="section-title">Today's Report</div>
+
+    <div class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-label">Stress Events</div>
+        <div class="stat-value">0</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Calm Sessions</div>
+        <div class="stat-value">0</div>
+      </div>
+
+    </div>
+
+    <!-- Breathing -->
+
+    <div id="mini-breath">
+      <div id="mini-breath-circle"></div>
+      <div id="mini-breath-text">Breathe with me…</div>
+    </div>
+
+    <!-- Smartwatch -->
+
+    <div style="padding: 0 20px 20px;">
+
+      <button id="connect-watch-btn" class="btn-primary" style="margin-top:10px;">
+        Connect Smartwatch
+      </button>
+
+      <h3 id="heartRate" style="
+          margin-top:10px;
+          text-align:center;
+          color: var(--accent2);
+          font-size:14px;
+          font-weight:600;
+        ">
+        Heart Rate: --
+      </h3>
+
+    </div>
+
+    <!-- Footer -->
+
+    <div class="dash-footer">
+
+      <div class="user-pill">
+        <div class="user-avatar">?</div>
+        <span>You</span>
+      </div>
+
+      <button class="btn-test">
+        Test Breathing
+      </button>
+
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+
+</body>
+
+</html>
